@@ -1,0 +1,134 @@
+# Porch — Architecture & Design Document
+
+## What Porch Is
+
+A positive-only social network that recaptures the spirit of early Facebook (2004–2008): connecting with real friends, posting on walls, sharing life updates — without the engagement optimization, algorithmic feeds, and toxicity that followed.
+
+**Platform:** iOS 26+ (SwiftUI, native only)
+**Target:** iPhone
+
+---
+
+## Core Design Principles
+
+These are structural, not moderation rules. The architecture itself prevents negativity.
+
+| Principle | Implementation |
+|-----------|---------------|
+| **Chronological feed** | No algorithm. No ranking. `ORDER BY created_at DESC`. Always. |
+| **Positive reactions only** | 5 reactions: Wave 👋, Heart ❤️, Celebrate 🎉, Support 🤝, Laugh 😄. No dislike. No angry. |
+| **Friends, not followers** | Mutual connections only. No follower counts displayed. |
+| **No reposts** | Content doesn't go viral. It stays in your circle. |
+| **No engagement metrics** | No view counts, no share counts. Your post reaches your friends. Period. |
+| **500 char limit** | Short, human updates. Not essays, not threads, not content. |
+
+---
+
+## Architecture
+
+```
+PorchApp/
+├── App/
+│   ├── PorchApp.swift          # Entry point
+│   └── AppState.swift          # Central state + content policy
+│
+├── Models/
+│   ├── User.swift              # User model (no follower count)
+│   ├── Post.swift              # Post, Reaction, Comment, Milestone
+│   └── Friendship.swift        # Friendship, Wave, Notification
+│
+├── Views/
+│   ├── Feed/
+│   │   ├── FeedView.swift      # Chronological feed
+│   │   └── NotificationsView.swift
+│   ├── Profile/
+│   │   └── ProfileView.swift   # Wall, profile header, settings
+│   ├── Friends/
+│   │   └── FriendsView.swift   # Friend list, requests, search
+│   ├── Compose/
+│   │   └── ComposeView.swift   # Post creation (text/status/photo)
+│   ├── Components/
+│   │   ├── PostCard.swift      # Feed post component
+│   │   └── ReactionPicker.swift
+│   └── Onboarding/
+│       └── OnboardingView.swift # First-time flow + auth
+│
+├── ViewModels/
+│   └── ViewModels.swift        # Feed, Profile, Friends, Notifications VMs
+│
+├── Services/
+│   ├── Services.swift          # Auth, Post, Friend services
+│   └── MockData.swift          # Preview data
+│
+├── Design/
+│   └── PorchDesign.swift       # Colors, typography, spacing
+│
+├── Extensions/
+│   └── Date+Porch.swift        # Timestamp formatting
+│
+└── Navigation/
+    └── RootView.swift          # Root nav + tab bar
+```
+
+---
+
+## Early Facebook Features → Porch Equivalents
+
+| Facebook (2004-2008) | Porch |
+|---|---|
+| The Wall | Wall posts on profiles ✅ |
+| Poke | Wave 👋 ✅ |
+| Status updates | Status with mood ✅ |
+| News Feed (chrono) | Chronological feed ✅ |
+| Photo uploads | Photo posts ✅ |
+| Friend requests | Mutual friend system ✅ |
+| Comments | Comments (no nested replies) ✅ |
+| Like button | 5 positive reactions ✅ |
+| Groups | 🔜 Future (Porches — group spaces) |
+| Events | 🔜 Future |
+| Marketplace | ❌ Never |
+| Ads | ❌ Never |
+| Algorithm | ❌ Never |
+
+---
+
+## What's NOT Here (By Design)
+
+- **No algorithmic feed.** Chronological or nothing.
+- **No repost/share button.** Content doesn't go viral.
+- **No follower counts.** You have friends, not an audience.
+- **No read receipts.** No pressure.
+- **No infinite scroll.** Pagination with natural endpoints.
+- **No stories/ephemeral content.** Your posts stay. That's fine.
+- **No DMs (yet).** Focus on public, positive interaction first.
+- **No ads. Ever.**
+
+---
+
+## Next Steps
+
+1. **Backend:** Set up API layer (Swift on server / Firebase / Supabase)
+2. **Auth:** Sign in with Apple (primary), email/password (secondary)
+3. **Persistence:** Core Data / SwiftData for local cache
+4. **Networking:** Async/await service layer with proper error handling
+5. **Image pipeline:** Photo upload, compression, CDN
+6. **Push notifications:** APNs for waves, comments, friend requests
+7. **Content moderation:** Report flow → human review (not AI filtering)
+8. **TestFlight:** Beta with 10-20 real users
+
+---
+
+## Color Palette
+
+| Name | Hex | Usage |
+|------|-----|-------|
+| Cream | `#FFF8F0` | Background |
+| Warm | `#F5E6D3` | Cards, surfaces |
+| Terracotta | `#C4704A` | Primary accent |
+| Sage | `#8FA686` | Secondary |
+| Charcoal | `#2D2926` | Primary text |
+| Stone | `#8C8279` | Secondary text |
+| Sunlight | `#F2C94C` | Highlights |
+| Sky | `#87CEEB` | Links |
+
+Golden hour on a front porch. That's the vibe.
